@@ -31,6 +31,13 @@ class Manager:
         bills: Loaded apartment charges.
         tenants_blacklist: Tenants and their blacklist reasons.
         apartment_events: Loaded events associated with apartments.
+
+    Example:
+        >>> from src.manager import Manager
+        >>> from src.models import Parameters
+        >>> manager = Manager(Parameters())
+        >>> isinstance(manager.tenants, dict)
+        True
     """
 
     def __init__(self, parameters: Parameters):
@@ -87,13 +94,24 @@ class Manager:
         return True
 
     def get_apartment(self, apartment_key: str) -> Apartment | None:
-        """Get an apartment by its key."""
+        """Get an apartment by its key.
+
+        Example:
+            >>> apartment = manager.get_apartment("apartment-1")
+            >>> apartment is None or apartment.key == "apartment-1"
+            True
+        """
         return self.apartments.get(apartment_key, None)
 
     def get_apartment_costs(
         self, apartment_key: str, year: int = None, month: int = None
     ) -> float | None:
-        """Calculate the total costs for a given apartment, optionally filtered by year/month."""
+        """Calculate apartment costs, optionally filtered by year or month.
+
+        Example:
+            >>> manager.get_apartment_costs("apartment-1", year=2023, month=4)
+            0.0
+        """
         if month is not None and (month < 1 or month > 12):
             raise ValueError("Month must be between 1 and 12")
         if apartment_key not in self.apartments:
@@ -214,6 +232,10 @@ class Manager:
 
         Returns:
             Net balance in PLN: annual transfer income minus bill costs.
+
+        Example:
+            >>> manager.get_annual_balance(year=2023)
+            0
         """
         total_income = sum(
             transfer.amount_pln
